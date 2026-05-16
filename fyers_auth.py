@@ -4,9 +4,9 @@ from fyers_apiv3 import fyersModel
 def init_session():
     """Initialize the Fyers Session Model."""
     try:
-        client_id = st.secrets["FYERS_CLIENT_ID"]
-        secret_key = st.secrets["FYERS_SECRET_KEY"]
-        redirect_uri = st.secrets["FYERS_REDIRECT_URI"]
+        client_id = st.secrets["fyers"]["client_id"]
+        secret_key = st.secrets["fyers"]["secret_key"]
+        redirect_uri = st.secrets["fyers"]["redirect_url"]
     except KeyError as e:
         st.error(f"Missing configuration in st.secrets: {e}")
         st.stop()
