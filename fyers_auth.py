@@ -4,11 +4,19 @@ from fyers_apiv3 import fyersModel
 def init_session():
     """Initialize the Fyers Session Model."""
     try:
-        client_id = st.secrets["fyers"]["client_id"]
-        secret_key = st.secrets["fyers"]["secret_key"]
-        redirect_uri = st.secrets["fyers"]["redirect_url"]
-    except KeyError as e:
-        st.error(f"Missing configuration in st.secrets: {e}")
+        # Streamlit Cloud secrets can be tricky. This safely checks both nested [fyers] config and flat top-level config.
+        config = st.secrets.get("fyers", st.secrets)
+        
+        # Support both uppercase and lowercase keys just in case
+        client_id = config.get("client_id", config.get("FYERS_CLIENT_ID", st.secrets.get("client_id", st.secrets.get("FYERS_CLIENT_ID"))))
+        secret_key = config.get("secret_key", config.get("FYERS_SECRET_KEY", st.secrets.get("secret_key", st.secrets.get("FYERS_SECRET_KEY"))))
+        redirect_uri = config.get("redirect_url", config.get("FYERS_REDIRECT_URI", st.secrets.get("redirect_url", st.secrets.get("FYERS_REDIRECT_URI"))))
+        
+        if not client_id or not secret_key or not redirect_uri:
+            raise KeyError("Missing one or more required keys: client_id, secret_key, redirect_url")
+            
+    except Exception as e:
+        st.error(f"Missing configuration in st.secrets. Please check the Secrets settings in Streamlit Cloud: {e}")
         st.stop()
         
     session = fyersModel.SessionModel(
